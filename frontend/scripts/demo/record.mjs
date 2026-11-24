@@ -57,9 +57,9 @@ await page.goto(`${BASE}/demo-frame.html`)
 const app = page.frameLocator('#app')
 const frame = () => page.frame({ name: 'app' })
 const pause = (ms) => page.waitForTimeout(DRY ? Math.min(ms, 150) : ms)
-/** Reading time for a caption: about 15 characters per second, between 3 and 11 seconds. */
+/** Time on each caption: brisk, about 35 characters per second, between 2.2 and 5.5 seconds. */
 const readMs = (html) =>
-  Math.max(3000, Math.min(11_000, 1200 + html.replace(/<[^>]+>/g, '').length * 65))
+  Math.max(2200, Math.min(5500, 700 + html.replace(/<[^>]+>/g, '').length * 28))
 
 let shown = 0
 const TOTAL = 30
@@ -85,18 +85,18 @@ async function open(path) {
 }
 const tap = async (locator) => {
   await locator.scrollIntoViewIfNeeded()
-  await pause(350)
+  await pause(150)
   await locator.click()
-  await pause(500)
+  await pause(300)
 }
 const type = async (locator, text) => {
   await locator.scrollIntoViewIfNeeded()
   await locator.click()
-  await locator.pressSequentially(text, { delay: DRY ? 0 : 45 })
+  await locator.pressSequentially(text, { delay: DRY ? 0 : 18 })
 }
 const scrollApp = async (dy) => {
   await frame().evaluate((y) => window.scrollBy({ top: y, behavior: 'smooth' }), dy)
-  await pause(900)
+  await pause(600)
 }
 const heading = (text) => app.getByRole('heading', { level: 1, name: text })
 const db = (fn, arg) => frame().evaluate(fn, arg)
@@ -138,7 +138,7 @@ await card(
     'Precio fijado por zona, con comisión e IVA',
     'Llegada y salida con fotos, cancelación e incidencias',
   ],
-  9000,
+  6000,
 )
 
 // ───────────────────────────── Driver ─────────────────────────────
@@ -147,7 +147,7 @@ await card(
   'El conductor',
   'Ana va al concierto en el Estadio Akron y quiere llegar con su lugar asegurado.',
   [],
-  5000,
+  3000,
 )
 await open('/')
 await say(
@@ -157,7 +157,7 @@ await say(
 )
 await tap(app.getByRole('link', { name: /Estadio Akron/ }))
 await heading('Próximos eventos').waitFor()
-await pause(1500)
+await pause(750)
 await tap(app.getByRole('link', { name: /Concierto de ejemplo/ }))
 
 await heading('Cocheras cerca de Estadio Akron').waitFor()
@@ -180,7 +180,7 @@ await say(
   'Fotos, medidas, autos que caben, reseñas y anfitrión verificado. El precio lo fija ParkApp: <b>$60 por hora</b> en zona Akron, más <b>$50 por reserva</b> por estar a menos de 3 km.',
 )
 await scrollApp(700)
-await pause(1500)
+await pause(750)
 
 await tap(app.getByRole('button', { name: 'Crear cuenta para continuar' }))
 await heading('Crea tu cuenta').waitFor()
@@ -225,7 +225,7 @@ await say(
   'Conductor · Paso 3 de 4',
   'Tarifa × horas + zona + comisión + IVA',
   'Renta: <b>7 h × $60</b>. Zona de recinto: <b>$50</b>. Comisión de ParkApp: <b>15 %</b>. IVA: <b>16 % sobre la comisión</b>. Todo en centavos enteros.',
-  1000,
+  0,
 )
 await tap(app.getByRole('button', { name: 'Continuar al pago' }))
 
@@ -249,7 +249,7 @@ await say(
   'Gratis hasta <b>2 horas antes</b>; después, penalización del <b>20 %</b>. La pantalla dice la hora límite y cuánto costaría.',
 )
 await scrollApp(600)
-await pause(1500)
+await pause(750)
 
 // Arrival and departure: jump to the day of the event.
 const booking = await db(() => window.__mockDb.listBookings('mock-user-3312345678')[0])
@@ -258,7 +258,7 @@ await card(
   'Llegar y salir',
   'Adelantamos el reloj al día del concierto, 10 minutos antes de la hora de llegada.',
   [],
-  4500,
+  3000,
 )
 await context.clock.setSystemTime(Date.parse(booking.startsAt) - 10 * 60_000)
 await open(`/bookings/${booking.id}`)
@@ -270,7 +270,7 @@ await say(
   'Se abre <b>30 minutos antes</b>. Ana sube de 2 a 4 fotos del auto y del cajón: protegen a ambas partes si hay un daño.',
 )
 await app.getByLabel('Agregar fotos').setInputFiles(await photos(['Mi auto', 'El cajón']))
-await pause(1500)
+await pause(750)
 await tap(app.getByRole('button', { name: /Registrar llegada/ }))
 await app.getByText('En uso', { exact: true }).first().waitFor()
 await say(
@@ -288,7 +288,7 @@ await say(
   'Se cobra <b>cada hora iniciada</b> a la tarifa por hora, más comisión e IVA, a la misma tarjeta. Al salir, otras fotos.',
 )
 await app.getByLabel('Agregar fotos').setInputFiles(await photos(['Al salir', 'Cajón libre']))
-await pause(1200)
+await pause(600)
 await tap(app.getByRole('button', { name: /Registrar salida/ }))
 await app.getByText(/horas extra: se cobraron/).waitFor()
 await app.getByText(/horas extra: se cobraron/).scrollIntoViewIfNeeded()
@@ -308,7 +308,7 @@ await app.getByLabel('Tipo de problema').selectOption('damage')
 await type(app.getByLabel('Qué pasó'), 'Al regresar encontré un rayón en la puerta trasera.')
 await tap(app.getByRole('button', { name: 'Enviar reporte' }))
 await app.getByText(/Reportaste: Daño/).waitFor()
-await pause(2500)
+await pause(1250)
 
 // ───────────────────────────── Host ─────────────────────────────
 await card(
@@ -316,7 +316,7 @@ await card(
   'El anfitrión',
   'Ana también tiene una cochera. Con la misma cuenta y la misma identidad verificada, cambia a modo anfitrión.',
   [],
-  5500,
+  3500,
 )
 await open('/profile')
 await tap(app.getByRole('button', { name: 'Cambiar a modo anfitrión' }))
@@ -340,7 +340,7 @@ await type(app.getByLabel('Colonia'), 'Jardines Universidad')
 await app.getByLabel('Municipio').selectOption('Zapopan')
 await tap(app.getByRole('button', { name: 'Mover al este' }))
 await tap(app.getByRole('button', { name: 'Mover al este' }))
-await pause(1200)
+await pause(600)
 await tap(app.getByRole('button', { name: 'Continuar' }))
 
 await heading('Medidas del espacio').waitFor()
@@ -367,7 +367,7 @@ await say(
   'De 3 a 8 fotos y cómo se entra. <b>El título lo escribe ParkApp</b>, para que publicar tome menos de 15 campos.',
 )
 await app.getByLabel('Agregar fotos').setInputFiles(await photos(['Entrada', 'Cajones', 'Portón']))
-await pause(1200)
+await pause(600)
 await type(app.getByLabel('Descripción (opcional)'), 'Portón negro junto a la farmacia.')
 await tap(app.getByRole('button', { name: 'Continuar' }))
 
@@ -437,7 +437,7 @@ await say(
   'Nombre de pila, insignia de verificado y su auto. <b>Nunca</b> teléfono, correo ni INE. Ve cuánto gana y, si cancela, el conductor recibe el <b>100 %</b>.',
 )
 await scrollApp(400)
-await pause(2000)
+await pause(1000)
 
 await open('/terms')
 await say(
@@ -446,7 +446,7 @@ await say(
   'Los 10 puntos de la presentación: intermediario, registro, obligaciones, pagos, cancelación, responsabilidad, datos, suspensión y PROFECO. <b>Texto provisional</b> hasta que lo revise un abogado.',
 )
 await scrollApp(900)
-await pause(2500)
+await pause(1250)
 
 // ───────────────────────────── Closing ─────────────────────────────
 await card(
@@ -461,7 +461,7 @@ await card(
     'Siguiente: Stripe Connect, Truora y Google Maps reales',
     'Contrato: docs/api/openapi.draft.yaml',
   ],
-  10_000,
+  6500,
 )
 
 await context.close()
