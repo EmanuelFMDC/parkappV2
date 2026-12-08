@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { QR_SIZE, qrPattern } from '../../lib/qrPattern'
 import { LogoMark } from './Logo'
 
 interface TicketStubProps {
@@ -14,29 +15,22 @@ interface TicketStubProps {
   code: string
 }
 
-/** Deterministic barcode-like bars from the code. Visual only; the code is printed as text below. */
-function Bars({ code }: { code: string }) {
-  const widths = Array.from(code).flatMap((ch) => {
-    const n = ch.charCodeAt(0)
-    return [1 + (n % 3), 1 + ((n >> 2) % 2), 1 + ((n >> 1) % 3), 1 + ((n >> 3) % 2)]
-  })
-  const unit = 1.4
-  let x = 0
-  const rects = widths.map((w, i) => {
-    const rect = i % 2 === 0 ? { x, w: w * unit } : null
-    x += w * unit
-    return rect
-  })
-  // The viewBox is as wide as the bars, so they always span the whole width of the stub.
+/** QR-looking square from the code. Demo only (see lib/qrPattern); the code is printed below. */
+function QrCode({ code }: { code: string }) {
+  const grid = qrPattern(code)
   return (
     <svg
-      viewBox={`0 0 ${x} 40`}
-      className="h-12 w-full max-w-[18rem]"
-      preserveAspectRatio="none"
+      viewBox={`-2 -2 ${QR_SIZE + 4} ${QR_SIZE + 4}`}
+      className="size-44 rounded-control bg-white"
+      shapeRendering="crispEdges"
       aria-hidden
     >
-      {rects.map((r, i) =>
-        r ? <rect key={i} x={r.x} y="0" width={r.w} height="40" className="fill-ink" /> : null,
+      {grid.flatMap((row, r) =>
+        row.map((dark, c) =>
+          dark ? (
+            <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" className="fill-ink" />
+          ) : null,
+        ),
       )}
     </svg>
   )
@@ -98,13 +92,15 @@ export function TicketStub({
           aria-hidden
           className="absolute inset-x-6 top-0 border-t-2 border-dashed border-control"
         />
-        <Bars code={code} />
-        <p className="mt-2 flex items-baseline justify-between">
-          <span className="text-caption text-ink-muted">{t('ticket.code')}</span>
-          <span className="font-display text-title font-bold tracking-[0.18em] tabular-nums">
-            {code}
-          </span>
-        </p>
+        <div className="flex flex-col items-center gap-3">
+          <QrCode code={code} />
+          <p className="text-center">
+            <span className="block text-caption text-ink-muted">{t('ticket.code')}</span>
+            <span className="font-display text-title font-bold tracking-[0.18em] tabular-nums">
+              {code}
+            </span>
+          </p>
+        </div>
       </div>
     </article>
   )
